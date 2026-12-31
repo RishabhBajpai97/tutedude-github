@@ -22,6 +22,7 @@ db = client[DATABASE_NAME]
 
 # Collections
 users_collection = db["users"]
+todo_collection = db["todos"]
 
 
 @app.route("/")
@@ -42,7 +43,33 @@ def get_users():
         return jsonify({
             "error": "Unable to retrieve users"
         }), 500
+@app.route("/submitTodo", methods=["POST"])
+def submit_todo():
+    try:
+        data = request.get_json()
+        title = data.get("title")
+        description = data.get("description")
 
+        if not title or not description:
+            return jsonify({"error": "Missing required fields"}), 400
+
+        todo = {
+            "title": title,
+            "description": description
+        }
+
+        result = todo_collection.insert_one(todo)
+
+        return jsonify({
+            "message": "Todo submitted successfully!",
+            "todo_id": str(result.inserted_id)
+        }), 201
+
+    except Exception as e:
+        app.logger.exception("Error occurred while submitting todo")
+        return jsonify({
+            "error": "Error occurred while submitting todo"
+        }), 500
 
 
 @app.route("/signup", methods=["POST"])
