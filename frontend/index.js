@@ -9,6 +9,9 @@ const URL = process.env.BACKEND_URL || 'http://localhost:5000';
 app.get('/', (req, res) => {
     res.render('signup', { error: null });
 });
+app.get("/todo", (req) => {
+    res.render("todo")
+})
 app.post('/signup', async (req, res) => {
     const { name, email, password } = req.body;
 
@@ -40,7 +43,31 @@ app.post('/signup', async (req, res) => {
         });
     }
 });
-app.get("/api", async(req, res) => {
+app.post("/submit-todo", async(req, res, next) => {
+    const { title, description } = req.body;
+
+    try {
+        const response = await fetch(`${URL}/submitTodo`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                title,
+                description
+            })
+        });
+
+        if (!response.ok) {
+            return res.status(response.status).render('error');
+        }
+        const responseData = await response.json()
+        res.json(responseData);
+    } catch (err) {
+        console.error(err);
+    }
+})
+app.get("/api", async (req, res) => {
     try {
         const response = await fetch(`${URL}/api`, {
             method: 'GET',
